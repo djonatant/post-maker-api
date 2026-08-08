@@ -7,7 +7,13 @@
     "start": "node server.js",
     "dev": "nodemon server.js"
   },
-  "keywords": ["instagram", "post", "api", "image", "generator"],
+  "keywords": [
+    "instagram",
+    "post",
+    "api",
+    "image",
+    "generator"
+  ],
   "author": "",
   "license": "MIT",
   "dependencies": {
@@ -19,5 +25,8 @@
   },
   "devDependencies": {
     "nodemon": "^3.0.1"
+  },
+  "optionalDependencies": {
+    "post-maker-api": "github:djonatant/post-maker-api#0b0ed3624c6b602fa84aa3630d9be763fef6a1f5"
   }
 }
