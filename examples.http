@@ -1,0 +1,93 @@
+### API Post Maker - Exemplos de Requisições
+### Use esta arquivo com a extensão REST Client do VS Code
+
+@baseUrl = http://localhost:3000
+
+### 1. Health Check
+GET {{baseUrl}}/health
+
+### 2. Informações da API
+GET {{baseUrl}}/api/info
+
+### 3. Criar Post Simples (Square)
+POST {{baseUrl}}/api/posts
+Content-Type: application/json
+
+{
+  "size": "square",
+  "theme": "teal",
+  "title": "Sua loja online no ar hoje.",
+  "subtitle": "Monte o catálogo, personalize a vitrine e receba pedidos pelo link.",
+  "pill": "14 dias grátis"
+}
+
+### 4. Criar Post Portrait com tema escuro
+POST {{baseUrl}}/api/posts
+Content-Type: application/json
+
+{
+  "size": "portrait",
+  "theme": "ink",
+  "align": "center",
+  "title": "Black Friday Vendly",
+  "subtitle": "Descontos especiais para sua loja online",
+  "pill": "PROMOÇÃO",
+  "footer": "vendly.lat · Aproveite já"
+}
+
+### 5. Criar Story (Centralizado)
+POST {{baseUrl}}/api/posts
+Content-Type: application/json
+
+{
+  "size": "story",
+  "theme": "mint",
+  "align": "center",
+  "title": "Novo lançamento!",
+  "subtitle": "Confira nossa nova funcionalidade",
+  "pill": "NOVO"
+}
+
+### 6. Post com tema claro
+POST {{baseUrl}}/api/posts
+Content-Type: application/json
+
+{
+  "size": "square",
+  "theme": "snow",
+  "title": "Cadastre-se grátis",
+  "subtitle": "Comece sua jornada digital hoje mesmo",
+  "footer": "vendly.lat"
+}
+
+### 7. Post com tags
+POST {{baseUrl}}/api/posts
+Content-Type: application/json
+
+{
+  "size": "portrait",
+  "theme": "teal",
+  "title": "Promoção Relâmpago",
+  "subtitle": "Desconto especial para novos clientes",
+  "pill": "HOJE",
+  "tags": "promoção,desconto,novo",
+  "footer": "vendly.lat · Aproveite"
+}
+
+### 8. Listar todos os posts
+GET {{baseUrl}}/api/posts
+
+### 9. Deletar um post específico
+# Substitua 'filename.png' pelo nome do arquivo
+DELETE {{baseUrl}}/api/posts/post-abc123.png
+
+### 10. Post minimalista
+POST {{baseUrl}}/api/posts
+Content-Type: application/json
+
+{
+  "size": "square",
+  "theme": "snow",
+  "title": "Simplicidade é a chave",
+  "align": "center"
+}

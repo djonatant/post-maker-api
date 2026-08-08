@@ -1,0 +1,862 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Post Maker — Vendly</title>
+<style>
+  :root {
+    --teal:#0f766e; --teal-dark:#0b5d56; --mint:#d1fae5;
+    --ink:#0f172a; --snow:#f8fafc; --line:#e2e8f0; --muted:#64748b;
+  }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body {
+    font-family:"Inter","Helvetica Neue",Helvetica,Arial,sans-serif;
+    background:var(--snow); color:var(--ink); padding:28px;
+    display:grid; grid-template-columns:430px 1fr; gap:32px; align-items:start;
+  }
+  @media (max-width:900px){ 
+    body{ 
+      grid-template-columns:1fr; 
+      padding:16px;
+      gap:20px;
+    } 
+  }
+  h1 { font-size:22px; letter-spacing:-.02em; margin-bottom:4px; }
+  @media (max-width:900px){ 
+    h1 { font-size:20px; } 
+  }
+  .hint { color:var(--muted); font-size:13px; margin-bottom:18px; line-height:1.5; }
+  @media (max-width:900px){ 
+    .hint { font-size:12px; margin-bottom:14px; } 
+  }
+  .panel { background:#fff; border:1px solid var(--line); border-radius:16px; padding:20px; }
+  @media (max-width:900px){ 
+    .panel { 
+      padding:16px; 
+      border-radius:12px;
+      order:2;
+    } 
+  }
+  fieldset { border:0; margin-bottom:16px; }
+  legend { font-size:11px; font-weight:700; text-transform:uppercase;
+           letter-spacing:.12em; color:var(--muted); margin-bottom:10px; }
+  label { display:block; font-size:13px; font-weight:600; margin:12px 0 5px; }
+  input[type=text], textarea, select {
+    width:100%; padding:10px 12px; border:1px solid var(--line); border-radius:9px;
+    font:inherit; font-size:14px; background:#fff; color:var(--ink);
+  }
+  @media (max-width:900px){ 
+    input[type=text], textarea, select { 
+      font-size:16px; /* Evita zoom no iOS */
+      padding:11px 12px;
+    } 
+  }
+  textarea { resize:vertical; min-height:62px; line-height:1.4; }
+  input:focus, textarea:focus, select:focus { outline:2px solid var(--teal); outline-offset:1px; }
+  .row { display:flex; gap:10px; }
+  .row > * { flex:1; }
+  @media (max-width:900px){ 
+    .row { 
+      flex-direction:column; 
+      gap:0;
+    } 
+  }
+  button {
+    width:100%; padding:13px; border:0; border-radius:10px; background:var(--teal);
+    color:#fff; font:inherit; font-weight:700; font-size:15px; cursor:pointer;
+  }
+  button:hover { background:var(--teal-dark); }
+  button.ghost { background:#fff; color:var(--teal); border:1px solid var(--teal); }
+  button.instagram { 
+    background:linear-gradient(45deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%);
+    color:#fff;
+    margin-top:8px;
+  }
+  button.instagram:hover { 
+    opacity:0.9;
+    background:linear-gradient(45deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%);
+  }
+  @media (max-width:900px){ 
+    button { 
+      padding:12px; 
+      font-size:14px;
+      touch-action:manipulation;
+    } 
+  }
+  .stage { position:sticky; top:28px; display:flex; flex-direction:column;
+           align-items:center; gap:14px; }
+  @media (max-width:900px){ 
+    .stage { 
+      position:relative;
+      top:0;
+      order:1;
+      margin-bottom:8px;
+      width:100%;
+    } 
+  }
+  canvas { border-radius:14px; box-shadow:0 18px 44px rgba(15,23,42,.16);
+           background:#fff; max-height:74vh; width:auto; }
+  @media (max-width:900px){ 
+    canvas { 
+      width:100%;
+      max-width:100%;
+      height:auto;
+      max-height:none;
+      border-radius:10px;
+    } 
+  }
+  .dims { font-size:12px; color:var(--muted); font-variant-numeric:tabular-nums; }
+  .safe { font-size:12px; color:var(--muted); display:flex; align-items:center; gap:7px; }
+  @media (max-width:900px){ 
+    .dims, .safe { font-size:11px; } 
+  }
+  .field[hidden] { display:none; }
+  .warn { font-size:12px; color:#b45309; background:#fffbeb; border:1px solid #fde68a;
+          border-radius:8px; padding:8px 10px; margin-top:8px; line-height:1.45; }
+  @media (max-width:900px){ 
+    .warn { font-size:11px; padding:7px 9px; } 
+  }
+  .mobile-actions {
+    display:none;
+  }
+  @media (max-width:900px){ 
+    .mobile-actions {
+      display:flex;
+      flex-direction:column;
+      gap:8px;
+      width:100%;
+      padding:16px 0 0 0;
+      margin-top:12px;
+      border-top:1px solid var(--line);
+    }
+    .desktop-actions {
+      display:none;
+    }
+  }
+</style>
+</head>
+<body>
+
+<div class="panel">
+  <h1>Post Maker — Vendly</h1>
+  <p class="hint">
+    Edite, veja ao lado e baixe o PNG. Roda no seu navegador: nada é enviado para lugar nenhum.
+  </p>
+
+  <fieldset>
+    <legend>Formato</legend>
+    <label for="size">Tamanho</label>
+    <select id="size">
+      <option value="square">Feed quadrado — 1080×1080</option>
+      <option value="portrait">Feed retrato — 1080×1350 (ocupa mais tela)</option>
+      <option value="story">Stories / Reels — 1080×1920</option>
+    </select>
+
+    <label for="layout">Layout</label>
+    <select id="layout">
+      <option value="classico">Clássico — título e apoio</option>
+      <option value="bloco">Bloco de cor — título destacado</option>
+      <option value="numero">Numerado — série e carrossel</option>
+      <option value="citacao">Citação — frase ou depoimento</option>
+      <option value="lista">Lista — o que vem incluído</option>
+      <option value="fundo">Imagem de fundo — print em tela cheia</option>
+    </select>
+
+    <div class="row" style="margin-top:12px">
+      <div>
+        <label for="theme">Cor</label>
+        <select id="theme">
+          <option value="teal">Verde Vendly</option>
+          <option value="ink">Escuro</option>
+          <option value="mint">Menta</option>
+          <option value="snow">Claro</option>
+        </select>
+      </div>
+      <div>
+        <label for="align">Alinhamento</label>
+        <select id="align">
+          <option value="left">À esquerda</option>
+          <option value="center">Centralizado</option>
+        </select>
+      </div>
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>Conteúdo</legend>
+
+    <div class="field" id="f-num">
+      <label for="num">Número</label>
+      <input type="text" id="num" value="01">
+    </div>
+
+    <div class="field" id="f-pill">
+      <label for="pill">Selo (vazio para ocultar)</label>
+      <input type="text" id="pill" value="14 dias grátis">
+    </div>
+
+    <div class="field" id="f-title">
+      <label for="title">Título</label>
+      <textarea id="title">Sua loja online no ar hoje.</textarea>
+    </div>
+
+    <div class="field" id="f-quote">
+      <label for="quote">Frase</label>
+      <textarea id="quote">Montei minha loja num domingo à noite e no dia seguinte já tinha pedido.</textarea>
+      <label for="author">Quem disse</label>
+      <input type="text" id="author" value="">
+      <div class="warn">
+        Só use com depoimento real e autorizado. Frase inventada com nome de pessoa
+        é propaganda enganosa.
+      </div>
+    </div>
+
+    <div class="field" id="f-price">
+      <label for="price">Destaque grande (vazio para ocultar)</label>
+      <input type="text" id="price" value="">
+    </div>
+
+    <div class="field" id="f-sub">
+      <label for="sub">Texto de apoio</label>
+      <textarea id="sub">Monte o catálogo, personalize a vitrine e receba pedidos pelo link.</textarea>
+    </div>
+
+    <div class="field" id="f-items">
+      <label for="items">Itens da lista — um por linha</label>
+      <textarea id="items" style="min-height:120px">Catálogo e vitrines
+Checkout com Pix, cartão e boleto
+Domínio próprio
+Loja instalável como app</textarea>
+    </div>
+
+    <div class="field" id="f-tags">
+      <label for="tags">Etiquetas, separadas por vírgula (vazio para ocultar)</label>
+      <input type="text" id="tags" value="">
+    </div>
+
+    <label for="foot">Rodapé</label>
+    <input type="text" id="foot" value="vendly.lat · 14 dias grátis">
+  </fieldset>
+
+  <fieldset>
+    <legend>Imagem</legend>
+    <input type="file" id="img" accept="image/*">
+    <button class="ghost" id="clearImg" style="margin-top:8px">Remover imagem</button>
+    <div class="warn" id="needImg" hidden>
+      O layout "Imagem de fundo" precisa de uma imagem. Sem ela, fica só a cor.
+    </div>
+  </fieldset>
+
+  <div class="desktop-actions">
+    <button id="download">Baixar PNG</button>
+    <button class="ghost" id="copyLink" style="margin-top:8px">Copiar link deste criativo</button>
+    <button class="instagram share" style="margin-top:8px">📸 Postar no Instagram</button>
+    <p class="hint" style="margin:8px 0 0">
+      Sai no tamanho escolhido lá em cima. O Instagram não redimensiona, ele recorta:
+      para Stories e Reels use 1080×1920, senão as laterais são cortadas.
+    </p>
+  </div>
+</div>
+
+<div class="stage">
+  <canvas id="cv"></canvas>
+  <div class="dims" id="dims"></div>
+  <div class="warn" id="notice" hidden></div>
+  <label class="safe"><input type="checkbox" id="showSafe"> Mostrar zonas seguras do Stories</label>
+  
+  <!-- Botões mobile: fixos na base, sempre visíveis -->
+  <div class="mobile-actions">
+    <button id="downloadMobile">Baixar PNG</button>
+    <button class="instagram share">📸 Postar no Instagram</button>
+  </div>
+</div>
+
+<script>
+(() => {
+  "use strict";
+
+  const FONT = '"Inter","Helvetica Neue",Helvetica,Arial,sans-serif';
+
+  const THEMES = {
+    teal: { bg:"#0f766e", fg:"#ffffff", soft:"#d1fae5", accent:"#d1fae5",
+            pillBg:"#d1fae5", pillFg:"#0f766e", tagBg:"#ffffff", tagFg:"#0f766e", blockBg:"#0b5d56" },
+    ink:  { bg:"#0f172a", fg:"#ffffff", soft:"#94a3b8", accent:"#5eead4",
+            pillBg:"#0f766e", pillFg:"#d1fae5", tagBg:"#0f766e", tagFg:"#ffffff", blockBg:"#0f766e" },
+    mint: { bg:"#d1fae5", fg:"#0f172a", soft:"#334155", accent:"#0f766e",
+            pillBg:"#0f766e", pillFg:"#d1fae5", tagBg:"#0f766e", tagFg:"#ffffff", blockBg:"#0f766e" },
+    snow: { bg:"#f8fafc", fg:"#0f172a", soft:"#475569", accent:"#0f766e",
+            pillBg:"#0f766e", pillFg:"#ffffff", tagBg:"#0f766e", tagFg:"#ffffff", blockBg:"#0f766e" },
+  };
+
+  // No Stories o Instagram cobre o topo com o perfil e a base com o botão de CTA.
+  const SIZES = {
+    square:   { w:1080, h:1080, padX:88, padTop:88,  padBottom:88,  story:false },
+    portrait: { w:1080, h:1350, padX:88, padTop:100, padBottom:100, story:false },
+    story:    { w:1080, h:1920, padX:90, padTop:260, padBottom:360, story:true  },
+  };
+
+  // Campos visíveis por layout.
+  const FIELDS = {
+    classico: ["pill","title","price","sub","tags"],
+    bloco:    ["pill","title","sub","tags"],
+    numero:   ["num","title","sub"],
+    citacao:  ["quote","sub"],
+    lista:    ["title","items"],
+    fundo:    ["pill","title","sub"],
+  };
+  const ALL_FIELDS = ["num","pill","title","quote","price","sub","items","tags"];
+
+  // cv/ctx apontam para a prévia na maior parte do tempo, mas renderOffscreen
+  // os redireciona para um canvas fora da tela — é assim que dá para exportar
+  // num tamanho diferente do que está na prévia sem duplicar os layouts.
+  const mainCv = document.getElementById("cv");
+  let cv = mainCv;
+  let ctx = cv.getContext("2d");
+  let userImage = null;
+  // Preenchido pelos layouts quando algo precisou ser reduzido para caber.
+  let notice = "";
+
+  const el = (id) => document.getElementById(id);
+  const val = (id) => el(id).value.trim();
+  const setFont = (weight, size) => { ctx.font = `${weight} ${size}px ${FONT}`; };
+
+  /** Quebra na largura disponível, respeitando quebras manuais. */
+  const wrap = (text, maxW) => {
+    const out = [];
+    for (const paragraph of text.split("\n")) {
+      if (!paragraph.trim()) { out.push(""); continue; }
+      let line = "";
+      for (const word of paragraph.split(/\s+/)) {
+        const test = line ? `${line} ${word}` : word;
+        if (ctx.measureText(test).width > maxW && line) { out.push(line); line = word; }
+        else line = test;
+      }
+      if (line) out.push(line);
+    }
+    return out;
+  };
+
+  const roundRect = (x, y, w, h, r) => {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  };
+
+  /** Carrinho do logo em vetor, sem depender de arquivo externo. */
+  const drawLogo = (x, y, size, circleFill, markFill) => {
+    const s = size / 152;
+    ctx.save();
+    ctx.translate(x, y); ctx.scale(s, s);
+    ctx.fillStyle = circleFill;
+    ctx.beginPath(); ctx.arc(76, 76, 76, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = markFill;
+    ctx.beginPath();
+    ctx.moveTo(36, 63); ctx.lineTo(121, 63); ctx.lineTo(101, 130); ctx.lineTo(50, 130);
+    ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = markFill; ctx.lineWidth = 14; ctx.lineCap = "round";
+    ctx.beginPath(); ctx.moveTo(44, 63); ctx.lineTo(24, 63); ctx.stroke();
+    ctx.restore();
+  };
+
+  const drawCheck = (x, y, r, ringColor, tickColor) => {
+    ctx.fillStyle = ringColor;
+    ctx.beginPath(); ctx.arc(x + r, y + r, r, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = tickColor; ctx.lineWidth = r * 0.28;
+    ctx.lineCap = "round"; ctx.lineJoin = "round";
+    ctx.beginPath();
+    ctx.moveTo(x + r * 0.55, y + r * 1.02);
+    ctx.lineTo(x + r * 0.88, y + r * 1.38);
+    ctx.lineTo(x + r * 1.46, y + r * 0.66);
+    ctx.stroke();
+  };
+
+  const drawBrand = (fmt, th, x, onDark) => {
+    const size = 64;
+    drawLogo(x, fmt.padTop, size, onDark ? "#fff" : th.accent, onDark ? th.bg : "#fff");
+    ctx.fillStyle = onDark ? "#fff" : th.fg;
+    setFont(800, 44);
+    ctx.textAlign = "left";
+    ctx.fillText("Vendly", x + size + 20, fmt.padTop + size * 0.72);
+  };
+
+  const drawFooter = (fmt, color, centered) => {
+    const foot = val("foot");
+    if (!foot) return;
+    ctx.fillStyle = color;
+    setFont(700, fmt.h > 1200 ? 38 : 32);
+    ctx.textAlign = centered ? "center" : "left";
+    ctx.fillText(foot, centered ? fmt.w / 2 : fmt.padX, fmt.h - fmt.padBottom);
+  };
+
+  // ── Layouts ────────────────────────────────────────────────────────────────
+
+  /** Pilha vertical usada por clássico, bloco e fundo. */
+  const stack = (fmt, th, opts) => {
+    const centered = opts.centered;
+    const maxW = fmt.w - fmt.padX * 2;
+    const anchorX = centered ? fmt.w / 2 : fmt.padX;
+    ctx.textAlign = centered ? "center" : "left";
+
+    const big = fmt.h > 1200;
+    const titleSize = opts.titleSize || (big ? 100 : 88);
+    const priceSize = big ? 260 : 200;
+    const subSize = big ? 42 : 38;
+
+    const GAP = 34;
+    const areaTop = fmt.padTop + 120;
+    const areaBottom = fmt.h - fmt.padBottom - 70;
+    const areaH = areaBottom - areaTop;
+
+    const parts = [];
+    if (opts.pill) parts.push({ type:"pill", h:62, size:28, text:opts.pill });
+    if (opts.title) {
+      setFont(800, titleSize);
+      const lines = wrap(opts.title, maxW);
+      parts.push({ type:"title", lines, size:titleSize, lh:titleSize * 1.03, h:lines.length * titleSize * 1.03 });
+    }
+    if (opts.price) parts.push({ type:"price", h:priceSize * 0.95, size:priceSize, text:opts.price });
+    if (opts.sub) {
+      setFont(500, subSize);
+      const lines = wrap(opts.sub, maxW);
+      parts.push({ type:"sub", lines, size:subSize, lh:subSize * 1.35, h:lines.length * subSize * 1.35 });
+    }
+    if (opts.tags && opts.tags.length) parts.push({ type:"tags", h:70, size:34, tags:opts.tags });
+
+    // A imagem entra com a altura que couber, nunca com a natural: um print de
+    // celular (9:19.5) pedia ~1950px e vazava pela base do post, levando junto
+    // o rodapé. Ela pode tomar até metade da área; se for preciso, o texto
+    // encolhe para abrir espaço, em vez de a imagem ser decepada.
+    if (opts.image && userImage) {
+      const ratio = userImage.height / userImage.width;
+      const textSum = parts.reduce((a, p) => a + p.h, 0);
+      const gaps = GAP * parts.length;
+      const wantW = Math.min(maxW, big ? 620 : maxW);
+      const h = Math.min(wantW * ratio, Math.max(areaH - textSum - gaps, areaH * 0.5));
+      const w = h / ratio;
+
+      const textAvail = areaH - h - gaps;
+      if (textAvail < textSum) {
+        const k = Math.max(textAvail / textSum, 0.55);
+        for (const p of parts) { p.h *= k; p.size *= k; if (p.lh) p.lh *= k; }
+      }
+      if (h > 80) parts.push({ type:"img", h, w, natW:wantW });
+    }
+
+    // Rede de segurança para o resto: título e apoio longos também estouravam.
+    // Reduzir a fonte depois do wrap é seguro — linha que cabia em maxW no
+    // tamanho cheio continua cabendo menor.
+    let total = parts.reduce((a, p) => a + p.h, 0) + GAP * Math.max(0, parts.length - 1);
+    const fit = total > areaH ? areaH / total : 1;
+    if (fit < 1) {
+      for (const p of parts) {
+        p.h *= fit; p.size *= fit;
+        if (p.lh) p.lh *= fit;
+        if (p.w) p.w *= fit;
+      }
+      total = areaH;
+    }
+    const gap = GAP * fit;
+
+    const img = parts.find((p) => p.type === "img");
+    if (img && img.w < img.natW * 0.62) {
+      notice = "A imagem não cabe inteira neste formato e foi reduzida. "
+             + "Para print de celular, use o layout \"Imagem de fundo\" ou o tamanho Stories.";
+    }
+
+    let y = centered ? areaTop + (areaH - total) / 2 : areaBottom - total;
+    y = Math.max(y, areaTop);
+
+    for (const p of parts) {
+      if (p.type === "pill") {
+        setFont(700, p.size);
+        const pw = ctx.measureText(p.text.toUpperCase()).width + p.h * 1.23;
+        const px = centered ? fmt.w / 2 - pw / 2 : fmt.padX;
+        ctx.fillStyle = opts.pillBg || th.pillBg;
+        roundRect(px, y, pw, p.h, p.h / 2); ctx.fill();
+        ctx.fillStyle = opts.pillFg || th.pillFg;
+        ctx.textAlign = "center";
+        ctx.fillText(p.text.toUpperCase(), px + pw / 2, y + p.h * 0.66);
+        ctx.textAlign = centered ? "center" : "left";
+      }
+      if (p.type === "title") {
+        ctx.fillStyle = opts.fg || th.fg;
+        setFont(800, p.size);
+        p.lines.forEach((ln, i) => ctx.fillText(ln, anchorX, y + p.lh * (i + 0.82)));
+      }
+      if (p.type === "price") {
+        ctx.fillStyle = opts.fg || th.fg;
+        setFont(800, p.size);
+        ctx.fillText(p.text, anchorX, y + p.size * 0.82);
+      }
+      if (p.type === "sub") {
+        ctx.fillStyle = opts.soft || th.soft;
+        setFont(500, p.size);
+        p.lines.forEach((ln, i) => ctx.fillText(ln, anchorX, y + p.lh * (i + 0.8)));
+      }
+      if (p.type === "tags") {
+        setFont(700, p.size);
+        const padW = p.h * 0.857, tagGap = p.h * 0.257;
+        let tx = centered
+          ? fmt.w / 2 - p.tags.reduce((a, t) => a + ctx.measureText(t).width + padW + tagGap, -tagGap) / 2
+          : fmt.padX;
+        for (const t of p.tags) {
+          const w = ctx.measureText(t).width + padW;
+          ctx.fillStyle = th.tagBg;
+          roundRect(tx, y, w, p.h, tagGap); ctx.fill();
+          ctx.fillStyle = th.tagFg;
+          ctx.textAlign = "center";
+          ctx.fillText(t, tx + w / 2, y + p.h * 0.671);
+          tx += w + tagGap;
+        }
+        ctx.textAlign = centered ? "center" : "left";
+      }
+      if (p.type === "img") {
+        const ix = centered ? fmt.w / 2 - p.w / 2 : fmt.padX;
+        ctx.save();
+        ctx.shadowColor = "rgba(2,6,23,.35)";
+        ctx.shadowBlur = 60; ctx.shadowOffsetY = 26;
+        ctx.fillStyle = "#0b1220";
+        roundRect(ix - 10, y - 10, p.w + 20, p.h + 20, 34); ctx.fill();
+        ctx.restore();
+        ctx.save();
+        roundRect(ix, y, p.w, p.h, 26); ctx.clip();
+        ctx.drawImage(userImage, ix, y, p.w, p.h);
+        ctx.restore();
+      }
+      y += p.h + gap;
+    }
+  };
+
+  const LAYOUTS = {
+    classico(fmt, th, centered) {
+      ctx.fillStyle = th.bg; ctx.fillRect(0, 0, fmt.w, fmt.h);
+      drawBrand(fmt, th, centered ? fmt.w / 2 - 150 : fmt.padX, th.bg !== "#f8fafc" && th.bg !== "#d1fae5");
+      stack(fmt, th, {
+        centered, pill:val("pill"), title:val("title"), price:val("price"), sub:val("sub"),
+        tags:val("tags").split(",").map((t) => t.trim()).filter(Boolean), image:true,
+      });
+      drawFooter(fmt, th.soft, centered);
+    },
+
+    bloco(fmt, th) {
+      ctx.fillStyle = th.bg; ctx.fillRect(0, 0, fmt.w, fmt.h);
+      drawBrand(fmt, th, fmt.padX, th.bg !== "#f8fafc" && th.bg !== "#d1fae5");
+
+      const maxW = fmt.w - fmt.padX * 2 - 96;
+      const big = fmt.h > 1200;
+      const titleSize = big ? 96 : 84;
+      setFont(800, titleSize);
+      const lines = wrap(val("title"), maxW);
+      const lh = titleSize * 1.05;
+      const blockH = lines.length * lh + 84;
+
+      setFont(500, big ? 42 : 38);
+      const subLines = val("sub") ? wrap(val("sub"), fmt.w - fmt.padX * 2) : [];
+      const subH = subLines.length * (big ? 42 : 38) * 1.35;
+
+      const areaTop = fmt.padTop + 130;
+      const areaBottom = fmt.h - fmt.padBottom - 70;
+      let y = areaBottom - (blockH + (subH ? subH + 40 : 0));
+      y = Math.max(y, areaTop);
+
+      ctx.fillStyle = th.blockBg;
+      roundRect(fmt.padX, y, fmt.w - fmt.padX * 2, blockH, 32); ctx.fill();
+
+      ctx.fillStyle = "#ffffff";
+      setFont(800, titleSize);
+      ctx.textAlign = "left";
+      lines.forEach((ln, i) => ctx.fillText(ln, fmt.padX + 48, y + 42 + lh * (i + 0.82)));
+
+      if (subLines.length) {
+        ctx.fillStyle = th.soft;
+        setFont(500, big ? 42 : 38);
+        subLines.forEach((ln, i) =>
+          ctx.fillText(ln, fmt.padX, y + blockH + 40 + (big ? 42 : 38) * 1.35 * (i + 0.8)));
+      }
+      drawFooter(fmt, th.soft, false);
+    },
+
+    numero(fmt, th) {
+      ctx.fillStyle = th.bg; ctx.fillRect(0, 0, fmt.w, fmt.h);
+      drawBrand(fmt, th, fmt.padX, th.bg !== "#f8fafc" && th.bg !== "#d1fae5");
+
+      const big = fmt.h > 1200;
+      const numSize = big ? 340 : 260;
+      ctx.textAlign = "left";
+      ctx.fillStyle = th.accent;
+      ctx.globalAlpha = 0.28;
+      setFont(800, numSize);
+      const numY = fmt.padTop + 150 + numSize * 0.78;
+      ctx.fillText(val("num"), fmt.padX, numY);
+      ctx.globalAlpha = 1;
+
+      const maxW = fmt.w - fmt.padX * 2;
+      const titleSize = big ? 92 : 80;
+      setFont(800, titleSize);
+      const lines = wrap(val("title"), maxW);
+      const lh = titleSize * 1.04;
+      let y = numY + 40;
+      ctx.fillStyle = th.fg;
+      lines.forEach((ln, i) => ctx.fillText(ln, fmt.padX, y + lh * (i + 0.82)));
+      y += lines.length * lh + 30;
+
+      if (val("sub")) {
+        const subSize = big ? 42 : 38;
+        setFont(500, subSize);
+        ctx.fillStyle = th.soft;
+        wrap(val("sub"), maxW).forEach((ln, i) =>
+          ctx.fillText(ln, fmt.padX, y + subSize * 1.35 * (i + 0.8)));
+      }
+      drawFooter(fmt, th.soft, false);
+    },
+
+    citacao(fmt, th) {
+      ctx.fillStyle = th.bg; ctx.fillRect(0, 0, fmt.w, fmt.h);
+      drawBrand(fmt, th, fmt.padX, th.bg !== "#f8fafc" && th.bg !== "#d1fae5");
+
+      const big = fmt.h > 1200;
+      const maxW = fmt.w - fmt.padX * 2;
+      ctx.textAlign = "left";
+
+      ctx.fillStyle = th.accent;
+      setFont(800, big ? 300 : 240);
+      const quoteTop = fmt.padTop + 150;
+      ctx.fillText("“", fmt.padX - 12, quoteTop + (big ? 230 : 185));
+
+      const qSize = big ? 78 : 66;
+      setFont(600, qSize);
+      const lines = wrap(val("quote"), maxW);
+      let y = quoteTop + (big ? 250 : 200);
+      ctx.fillStyle = th.fg;
+      lines.forEach((ln, i) => ctx.fillText(ln, fmt.padX, y + qSize * 1.28 * (i + 0.8)));
+      y += lines.length * qSize * 1.28 + 34;
+
+      const author = val("author");
+      if (author) {
+        setFont(700, big ? 40 : 34);
+        ctx.fillStyle = th.soft;
+        ctx.fillText(`— ${author}`, fmt.padX, y + 30);
+      }
+      drawFooter(fmt, th.soft, false);
+    },
+
+    lista(fmt, th) {
+      ctx.fillStyle = th.bg; ctx.fillRect(0, 0, fmt.w, fmt.h);
+      drawBrand(fmt, th, fmt.padX, th.bg !== "#f8fafc" && th.bg !== "#d1fae5");
+
+      const big = fmt.h > 1200;
+      const maxW = fmt.w - fmt.padX * 2;
+      ctx.textAlign = "left";
+
+      const titleSize = big ? 86 : 74;
+      setFont(800, titleSize);
+      const tLines = wrap(val("title"), maxW);
+      let y = fmt.padTop + 170;
+      ctx.fillStyle = th.fg;
+      tLines.forEach((ln, i) => ctx.fillText(ln, fmt.padX, y + titleSize * 1.04 * (i + 0.82)));
+      y += tLines.length * titleSize * 1.04 + 60;
+
+      const items = val("items").split("\n").map((s) => s.trim()).filter(Boolean);
+      const itemSize = big ? 44 : 38;
+      const r = itemSize * 0.62;
+      for (const item of items) {
+        drawCheck(fmt.padX, y, r, th.accent, th.bg);
+        setFont(600, itemSize);
+        ctx.fillStyle = th.fg;
+        const lines = wrap(item, maxW - r * 2 - 34);
+        lines.forEach((ln, i) =>
+          ctx.fillText(ln, fmt.padX + r * 2 + 34, y + r * 1.35 + itemSize * 1.25 * i));
+        y += Math.max(r * 2, lines.length * itemSize * 1.25) + 34;
+      }
+      drawFooter(fmt, th.soft, false);
+    },
+
+    fundo(fmt, th) {
+      if (userImage) {
+        // cover: preenche o quadro sem distorcer
+        const scale = Math.max(fmt.w / userImage.width, fmt.h / userImage.height);
+        const w = userImage.width * scale, h = userImage.height * scale;
+        ctx.drawImage(userImage, (fmt.w - w) / 2, (fmt.h - h) / 2, w, h);
+        const grd = ctx.createLinearGradient(0, fmt.h * 0.25, 0, fmt.h);
+        grd.addColorStop(0, "rgba(2,6,23,0)");
+        grd.addColorStop(0.55, "rgba(2,6,23,.72)");
+        grd.addColorStop(1, "rgba(2,6,23,.94)");
+        ctx.fillStyle = grd; ctx.fillRect(0, 0, fmt.w, fmt.h);
+
+        // Sem isto a marca no topo some sobre print de fundo claro.
+        const top = ctx.createLinearGradient(0, 0, 0, fmt.padTop + 180);
+        top.addColorStop(0, "rgba(2,6,23,.78)");
+        top.addColorStop(1, "rgba(2,6,23,0)");
+        ctx.fillStyle = top; ctx.fillRect(0, 0, fmt.w, fmt.padTop + 180);
+      } else {
+        ctx.fillStyle = th.bg; ctx.fillRect(0, 0, fmt.w, fmt.h);
+      }
+      drawBrand(fmt, th, fmt.padX, true);
+      stack(fmt, th, {
+        centered:false, pill:val("pill"), title:val("title"), sub:val("sub"),
+        fg:"#ffffff", soft:"#cbd5e1", pillBg:th.accent, pillFg:"#0f172a",
+      });
+      drawFooter(fmt, "#cbd5e1", false);
+    },
+  };
+
+  // ── Render ─────────────────────────────────────────────────────────────────
+
+  const shareBtns = document.querySelectorAll("button.share");
+
+  /** Desenha o criativo no canvas ativo, no formato pedido. */
+  const paint = (fmt) => {
+    notice = "";
+    cv.width = fmt.w; cv.height = fmt.h;
+    ctx.textBaseline = "alphabetic";
+    LAYOUTS[val("layout")](fmt, THEMES[val("theme")], val("align") === "center");
+  };
+
+  const render = () => {
+    const fmt = SIZES[val("size")];
+    paint(fmt);
+    el("dims").textContent = `${fmt.w} × ${fmt.h} px`;
+    el("notice").textContent = notice;
+    el("notice").hidden = !notice;
+    // A dimensão no botão evita a dúvida de "o que exatamente vai sair daqui".
+    shareBtns.forEach((b) => {
+      b.textContent = `📸 Postar no Instagram — ${fmt.w}×${fmt.h}`;
+    });
+
+    if (el("showSafe").checked && fmt.story) {
+      ctx.fillStyle = "rgba(239,68,68,.16)";
+      ctx.fillRect(0, 0, fmt.w, fmt.padTop);
+      ctx.fillRect(0, fmt.h - fmt.padBottom, fmt.w, fmt.padBottom);
+    }
+  };
+
+  /**
+   * Mesmo criativo, noutro tamanho, fora da tela. O que sai daqui nunca tem as
+   * zonas seguras desenhadas por cima e não mexe na prévia.
+   */
+  const renderOffscreen = (sizeKey) => {
+    const off = document.createElement("canvas");
+    const prevCv = cv, prevCtx = ctx, prevNotice = notice;
+    cv = off; ctx = off.getContext("2d");
+    try { paint(SIZES[sizeKey]); }
+    finally { cv = prevCv; ctx = prevCtx; notice = prevNotice; }
+    return off;
+  };
+
+  const fileName = (sizeKey) => {
+    const slug = (val("title") || val("quote") || "post").toLowerCase()
+      .normalize("NFD").replace(/[̀-ͯ]/g, "")
+      .replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 40);
+    return `vendly-${sizeKey}-${val("layout")}-${slug || "post"}.png`;
+  };
+
+  const downloadBlob = (blob, name) => {
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = name;
+    a.click();
+    URL.revokeObjectURL(a.href);
+  };
+
+  const syncFields = () => {
+    const visible = new Set(FIELDS[val("layout")]);
+    ALL_FIELDS.forEach((f) => {
+      const box = el(`f-${f}`);
+      if (box) box.hidden = !visible.has(f);
+    });
+    el("f-quote").hidden = !visible.has("quote");
+    el("needImg").hidden = val("layout") !== "fundo" || !!userImage;
+    // Alinhamento centralizado só faz sentido no layout clássico.
+    el("align").disabled = val("layout") !== "classico";
+  };
+
+  const refresh = () => { syncFields(); render(); };
+
+  ["size","layout","theme","align","num","pill","title","quote","author",
+   "price","sub","items","tags","foot","showSafe"]
+    .forEach((id) => el(id).addEventListener("input", refresh));
+
+  el("img").addEventListener("change", (e) => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    const img = new Image();
+    img.onload = () => { userImage = img; refresh(); };
+    img.src = URL.createObjectURL(file);
+  });
+
+  el("clearImg").addEventListener("click", () => {
+    userImage = null; el("img").value = ""; refresh();
+  });
+
+  const exportPng = (sizeKey, done) => {
+    renderOffscreen(sizeKey).toBlob((blob) => done(blob, fileName(sizeKey)), "image/png");
+  };
+
+  const downloadCurrent = () => exportPng(val("size"), downloadBlob);
+  el("download").addEventListener("click", downloadCurrent);
+  el("downloadMobile").addEventListener("click", downloadCurrent);
+
+  /**
+   * O Instagram não redimensiona: ele recorta. Um 1080×1080 mandado para
+   * Stories perde as laterais, então o tamanho tem de já sair certo daqui —
+   * é o seletor "Tamanho" que manda, e o rótulo do botão mostra qual é.
+   */
+  const shareToInstagram = (sizeKey) => {
+    exportPng(sizeKey, (blob, name) => {
+      const file = new File([blob], name, { type: "image/png" });
+      const fmt = SIZES[sizeKey];
+
+      // Só arquivo no share: no iOS, mandar text/title junto faz o Instagram
+      // tratar como compartilhamento de texto e ignorar a imagem.
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        navigator.share({ files: [file] }).catch((err) => {
+          if (err.name !== "AbortError") {
+            downloadBlob(blob, name);
+            alert(`Não deu para compartilhar. Baixei o PNG em ${fmt.w}×${fmt.h}.`);
+          }
+        });
+      } else {
+        downloadBlob(blob, name);
+        alert(`Imagem baixada em ${fmt.w}×${fmt.h}. Abra o Instagram e poste.`);
+      }
+    });
+  };
+
+  shareBtns.forEach((btn) =>
+    btn.addEventListener("click", () => shareToInstagram(val("size"))));
+
+  // Preset por URL: ?layout=lista&size=story&title=... — dá para guardar um
+  // criativo como link e reabrir depois com tudo preenchido.
+  const applyQuery = () => {
+    const q = new URLSearchParams(location.search);
+    ["size","layout","theme","align","num","pill","title","quote","author",
+     "price","sub","items","tags","foot"].forEach((id) => {
+      if (q.has(id)) el(id).value = q.get(id);
+    });
+  };
+
+  el("copyLink").addEventListener("click", () => {
+    const q = new URLSearchParams();
+    ["size","layout","theme","align","num","pill","title","quote","author",
+     "price","sub","items","tags","foot"].forEach((id) => {
+      const v = val(id);
+      if (v) q.set(id, v);
+    });
+    const url = `${location.origin}${location.pathname}?${q}`;
+    navigator.clipboard?.writeText(url);
+    el("copyLink").textContent = "Link copiado";
+    setTimeout(() => { el("copyLink").textContent = "Copiar link deste criativo"; }, 1800);
+  });
+
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(render);
+  applyQuery();
+  refresh();
+})();
+</script>
+</body>
+</html>

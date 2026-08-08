@@ -1,0 +1,180 @@
+{
+  "info": {
+    "name": "Post Maker API",
+    "description": "Coleção de requisições para testar a API Post Maker",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Health Check",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:3000/health",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "3000",
+          "path": ["health"]
+        }
+      }
+    },
+    {
+      "name": "Informações da API",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:3000/api/info",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "3000",
+          "path": ["api", "info"]
+        }
+      }
+    },
+    {
+      "name": "Criar Post Simples",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Sua loja online no ar hoje\",\n  \"subtitle\": \"Monte o catálogo e receba pedidos\"\n}"
+        },
+        "url": {
+          "raw": "http://localhost:3000/api/posts",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "3000",
+          "path": ["api", "posts"]
+        }
+      }
+    },
+    {
+      "name": "Criar Post Quadrado (Teal)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"size\": \"square\",\n  \"theme\": \"teal\",\n  \"title\": \"Promoção Especial\",\n  \"subtitle\": \"Aproveite nossos descontos incríveis\",\n  \"pill\": \"14 dias grátis\"\n}"
+        },
+        "url": {
+          "raw": "http://localhost:3000/api/posts",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "3000",
+          "path": ["api", "posts"]
+        }
+      }
+    },
+    {
+      "name": "Criar Post Portrait (Ink)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"size\": \"portrait\",\n  \"theme\": \"ink\",\n  \"align\": \"center\",\n  \"title\": \"Black Friday\",\n  \"subtitle\": \"Descontos de até 70%\",\n  \"pill\": \"PROMOÇÃO\"\n}"
+        },
+        "url": {
+          "raw": "http://localhost:3000/api/posts",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "3000",
+          "path": ["api", "posts"]
+        }
+      }
+    },
+    {
+      "name": "Criar Story (Mint)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"size\": \"story\",\n  \"theme\": \"mint\",\n  \"align\": \"center\",\n  \"title\": \"Novo Produto\",\n  \"subtitle\": \"Confira agora\",\n  \"pill\": \"NOVO\"\n}"
+        },
+        "url": {
+          "raw": "http://localhost:3000/api/posts",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "3000",
+          "path": ["api", "posts"]
+        }
+      }
+    },
+    {
+      "name": "Criar Post com Tags",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"size\": \"portrait\",\n  \"theme\": \"snow\",\n  \"title\": \"Lançamento Exclusivo\",\n  \"subtitle\": \"Disponível por tempo limitado\",\n  \"tags\": \"novo,promoção,destaque\"\n}"
+        },
+        "url": {
+          "raw": "http://localhost:3000/api/posts",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "3000",
+          "path": ["api", "posts"]
+        }
+      }
+    },
+    {
+      "name": "Listar Posts",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:3000/api/posts",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "3000",
+          "path": ["api", "posts"]
+        }
+      }
+    },
+    {
+      "name": "Deletar Post",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:3000/api/posts/post-exemplo.png",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "3000",
+          "path": ["api", "posts", "post-exemplo.png"]
+        }
+      }
+    }
+  ]
+}

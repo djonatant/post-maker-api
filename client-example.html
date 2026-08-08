@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Teste API Post Maker</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      padding: 20px;
+    }
+    
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+    
+    h1 {
+      color: white;
+      text-align: center;
+      margin-bottom: 30px;
+      font-size: 2.5em;
+      text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+    }
+    
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+    
+    @media (max-width: 768px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+    }
+    
+    .card {
+      background: white;
+      border-radius: 16px;
+      padding: 30px;
+      box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+    }
+    
+    .card h2 {
+      color: #333;
+      margin-bottom: 20px;
+      font-size: 1.5em;
+    }
+    
+    .form-group {
+      margin-bottom: 20px;
+    }
+    
+    label {
+      display: block;
+      margin-bottom: 8px;
+      color: #555;
+      font-weight: 600;
+    }
+    
+    input[type="text"],
+    textarea,
+    select {
+      width: 100%;
+      padding: 12px;
+      border: 2px solid #e0e0e0;
+      border-radius: 8px;
+      font-size: 14px;
+      transition: border-color 0.3s;
+    }
+    
+    input:focus,
+    textarea:focus,
+    select:focus {
+      outline: none;
+      border-color: #667eea;
+    }
+    
+    textarea {
+      resize: vertical;
+      min-height: 80px;
+    }
+    
+    button {
+      width: 100%;
+      padding: 14px;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    
+    button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+    }
+    
+    button:active {
+      transform: translateY(0);
+    }
+    
+    button:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+      transform: none;
+    }
+    
+    .preview {
+      text-align: center;
+    }
+    
+    #imagePreview {
+      max-width: 100%;
+      border-radius: 12px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.15);
+      margin-top: 20px;
+      display: none;
+    }
+    
+    .status {
+      margin-top: 15px;
+      padding: 12px;
+      border-radius: 8px;
+      text-align: center;
+      font-weight: 600;
+    }
+    
+    .status.success {
+      background: #d1fae5;
+      color: #065f46;
+    }
+    
+    .status.error {
+      background: #fee2e2;
+      color: #991b1b;
+    }
+    
+    .status.loading {
+      background: #fef3c7;
+      color: #92400e;
+    }
+    
+    .download-btn {
+      margin-top: 15px;
+      display: none;
+      background: #10b981;
+    }
+    
+    .download-btn:hover {
+      background: #059669;
+    }
+    
+    .info {
+      background: #f3f4f6;
+      padding: 15px;
+      border-radius: 8px;
+      margin-top: 20px;
+      font-size: 13px;
+      color: #6b7280;
+    }
+    
+    .info strong {
+      color: #374151;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>📸 Post Maker API - Teste</h1>
+    
+    <div class="grid">
+      <!-- Formulário -->
+      <div class="card">
+        <h2>Criar Post</h2>
+        
+        <form id="postForm">
+          <div class="form-group">
+            <label>Tamanho</label>
+            <select id="size" name="size">
+              <option value="square">Quadrado (1080×1080)</option>
+              <option value="portrait">Retrato (1080×1350)</option>
+              <option value="story">Story (1080×1920)</option>
+            </select>
+          </div>
+          
+          <div class="form-group">
+            <label>Tema</label>
+            <select id="theme" name="theme">
+              <option value="teal">Verde Vendly</option>
+              <option value="ink">Escuro</option>
+              <option value="mint">Menta</option>
+              <option value="snow">Claro</option>
+            </select>
+          </div>
+          
+          <div class="form-group">
+            <label>Alinhamento</label>
+            <select id="align" name="align">
+              <option value="left">Esquerda</option>
+              <option value="center">Centro</option>
+            </select>
+          </div>
+          
+          <div class="form-group">
+            <label>Selo (opcional)</label>
+            <input type="text" id="pill" name="pill" placeholder="Ex: 14 dias grátis">
+          </div>
+          
+          <div class="form-group">
+            <label>Título</label>
+            <textarea id="title" name="title" placeholder="Sua loja online no ar hoje.">Sua loja online no ar hoje.</textarea>
+          </div>
+          
+          <div class="form-group">
+            <label>Subtítulo</label>
+            <textarea id="subtitle" name="subtitle" placeholder="Texto de apoio">Monte o catálogo, personalize a vitrine e receba pedidos pelo link.</textarea>
+          </div>
+          
+          <div class="form-group">
+            <label>Tags (separadas por vírgula)</label>
+            <input type="text" id="tags" name="tags" placeholder="Ex: promoção, novo, destaque">
+          </div>
+          
+          <div class="form-group">
+            <label>Rodapé</label>
+            <input type="text" id="footer" name="footer" value="vendly.lat · 14 dias grátis">
+          </div>
+          
+          <button type="submit" id="submitBtn">
+            🚀 Gerar Post
+          </button>
+        </form>
+        
+        <div id="status"></div>
+        
+        <div class="info">
+          <strong>📍 API Endpoint:</strong> http://localhost:3000<br>
+          <strong>🔗 Método:</strong> POST /api/posts
+        </div>
+      </div>
+      
+      <!-- Preview -->
+      <div class="card preview">
+        <h2>Preview</h2>
+        <div id="previewInfo">
+          <p style="color: #9ca3af; margin-top: 50px;">
+            Preencha o formulário e clique em "Gerar Post" para ver a prévia.
+          </p>
+        </div>
+        <img id="imagePreview" alt="Preview do post">
+        <button id="downloadBtn" class="download-btn">
+          ⬇️ Baixar Imagem
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const API_URL = 'http://localhost:3000/api/posts';
+    let currentImageUrl = null;
+
+    document.getElementById('postForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      
+      const submitBtn = document.getElementById('submitBtn');
+      const status = document.getElementById('status');
+      const imagePreview = document.getElementById('imagePreview');
+      const downloadBtn = document.getElementById('downloadBtn');
+      const previewInfo = document.getElementById('previewInfo');
+      
+      // Desabilitar botão e mostrar loading
+      submitBtn.disabled = true;
+      submitBtn.textContent = '⏳ Gerando...';
+      status.className = 'status loading';
+      status.textContent = '⏳ Gerando imagem...';
+      imagePreview.style.display = 'none';
+      downloadBtn.style.display = 'none';
+      previewInfo.style.display = 'none';
+      
+      // Coletar dados do formulário
+      const formData = {
+        size: document.getElementById('size').value,
+        theme: document.getElementById('theme').value,
+        align: document.getElementById('align').value,
+        pill: document.getElementById('pill').value,
+        title: document.getElementById('title').value,
+        subtitle: document.getElementById('subtitle').value,
+        tags: document.getElementById('tags').value,
+        footer: document.getElementById('footer').value
+      };
+      
+      try {
+        const response = await fetch(API_URL, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify(formData)
+        });
+        
+        const data = await response.json();
+        
+        if (data.success) {
+          currentImageUrl = data.imageUrl;
+          
+          // Mostrar sucesso
+          status.className = 'status success';
+          status.textContent = '✅ Post gerado com sucesso!';
+          
+          // Mostrar imagem
+          imagePreview.src = data.imageUrl;
+          imagePreview.style.display = 'block';
+          downloadBtn.style.display = 'block';
+          
+          // Log da resposta
+          console.log('✅ Post criado:', data);
+        } else {
+          throw new Error(data.error || 'Erro desconhecido');
+        }
+        
+      } catch (error) {
+        status.className = 'status error';
+        status.textContent = `❌ Erro: ${error.message}`;
+        console.error('Erro:', error);
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = '🚀 Gerar Post';
+      }
+    });
+    
+    // Botão de download
+    document.getElementById('downloadBtn').addEventListener('click', () => {
+      if (currentImageUrl) {
+        window.open(currentImageUrl, '_blank');
+      }
+    });
+    
+    // Verificar se a API está rodando
+    fetch('http://localhost:3000/health')
+      .then(res => res.json())
+      .then(data => {
+        console.log('✅ API está rodando:', data);
+      })
+      .catch(err => {
+        alert('⚠️ API não está rodando! Execute "npm start" primeiro.');
+        console.error('Erro de conexão:', err);
+      });
+  </script>
+</body>
+</html>
